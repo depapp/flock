@@ -32,6 +32,8 @@ export class PaneHandle {
   /** Set once the user has dragged or resized this window themselves. */
   userMoved = false;
   closed = false;
+  /** Where a window that snaps back belongs. */
+  rest?: Geo;
   private listeners = new Set<Listener>();
   private quietUntil = 0;
   private lastUserChange = 0;
@@ -95,6 +97,10 @@ export class PaneHandle {
     } else if (!this.settled && now - this.lastUserChange > SETTLE_MS) {
       this.settled = true;
       this.emit("settle");
+    } else if (this.settled && this.rest && now >= this.quietUntil && now - this.lastUserChange > 500) {
+      // A drag that paused before release can end after the settle; put the window back where it belongs.
+      const r = this.rest;
+      if (Math.abs(r.x - g.x) > 2 || Math.abs(r.y - g.y) > 2 || Math.abs(r.w - g.w) > 2 || Math.abs(r.h - g.h) > 2) this.set(r);
     }
   }
 

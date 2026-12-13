@@ -142,6 +142,7 @@ const Slide = defineComponent({
           paneKey={`${key}:thumb`}
           title={`${props.label}: ${withUnit(value, props.unit)}`}
           kind="thumb"
+          snap
           tone="accent"
           geo={thumbGeo}
           onHandle={(h) => {
@@ -263,7 +264,7 @@ const Bars = defineComponent({
           const h = Math.round(BAR_MIN + (BAR_MAX - BAR_MIN) * clamp((b.value || 0) / top, 0, 1));
           const geo = origin && { x: origin.x + i * (BAR_W + BAR_GAP), y: origin.y + BAR_MAX - h, w: BAR_W, h };
           return (
-            <Pane key={b.label} paneKey={`${key}:${b.label}`} title={b.label} kind="bar" tone={i % 2 ? "plain" : "accent"} geo={geo} onSettle={(hd) => geo && hd.set(geo)}>
+            <Pane key={b.label} paneKey={`${key}:${b.label}`} title={b.label} kind="bar" snap tone={i % 2 ? "plain" : "accent"} geo={geo} onSettle={(hd) => geo && hd.set(geo)}>
               <span className="bar-value">{withUnit(b.value, props.unit)}</span>
             </Pane>
           );
@@ -316,6 +317,7 @@ const Pick = defineComponent({
               paneKey={`${key}:${o.value}`}
               title={`${props.label}: ${o.label}`}
               kind="option"
+              snap
               tone={chosen ? "accent" : "plain"}
               geo={geo}
               onFocus={() => armed.current && !chosen && field.setValue(o.value)}

@@ -17,12 +17,14 @@ export interface PaneProps {
   onSettle?: (h: PaneHandle) => void;
   onMove?: (h: PaneHandle) => void;
   onFocus?: () => void;
+  /** The window always returns to `geo` after the user lets go. */
+  snap?: boolean;
   tone?: "accent" | "plain";
   children?: ReactNode;
 }
 
 /** Renders its children into a real OS window, or inline when pop-ups are blocked. */
-export function Pane({ paneKey, title, kind, geo, autoHeight, onHandle, onClose, onSettle, onMove, onFocus, tone, children }: PaneProps) {
+export function Pane({ paneKey, title, kind, geo, autoHeight, onHandle, onClose, onSettle, onMove, onFocus, snap, tone, children }: PaneProps) {
   const [handle, setHandle] = useState<PaneHandle | null>(null);
   const blocked = useSyncExternalStore(wm.subscribe, wm.isBlocked);
   const ready = geo !== null;
@@ -61,9 +63,10 @@ export function Pane({ paneKey, title, kind, geo, autoHeight, onHandle, onClose,
   }, [handle, title]);
 
   useEffect(() => {
+    if (handle) handle.rest = snap && geo ? geo : undefined;
     if (!handle || !geo || handle.dragging) return;
     handle.set(geo);
-  }, [handle, geo?.x, geo?.y, geo?.w, geo?.h]);
+  }, [handle, snap, geo?.x, geo?.y, geo?.w, geo?.h]);
 
   useLayoutEffect(() => {
     if (!handle || !fit.current) return;

@@ -1,0 +1,36 @@
+@import "./flock/pane.css";
+
+html, body { background: #16130f; overflow: auto; }
+body { color: #f3ecdf; user-select: auto; }
+#root { min-height: 100%; }
+.nest { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
+.nest-web { max-width: 720px; margin: 0 auto; padding-top: 8vh; }
+.nest-bar { display: flex; align-items: center; gap: 12px; height: 38px; -webkit-app-region: drag; }
+.brand { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+.brand-mark { width: 14px; height: 11px; border: 2px solid #ff5a1f; border-top-width: 4px; border-radius: 2px; box-shadow: 5px 4px 0 -1px #16130f, 5px 4px 0 1px #f3ecdf; margin-right: 5px; }
+.nest-title { flex: 1; color: #a89c8b; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nest-actions { display: flex; gap: 4px; -webkit-app-region: no-drag; }
+.icon-btn { all: unset; padding: 3px 8px; border-radius: 5px; font-size: 11.5px; color: #c9bdab; cursor: pointer; border: 1px solid #3a332a; }
+.icon-btn:hover, .icon-btn.active { color: #16130f; background: #f3ecdf; border-color: #f3ecdf; }
+.icon-btn:focus-visible, .btn:focus-visible, .chip:focus-visible { outline: 2px solid #ff5a1f; outline-offset: 2px; }
+.ask { display: flex; gap: 8px; }
+.ask input { flex: 1; min-width: 0; height: 40px; padding: 0 13px; border-radius: 8px; border: 1.5px solid #3a332a; background: #211c16; color: inherit; font: inherit; font-size: 14.5px; outline: none; }
+.ask input:focus { border-color: #ff5a1f; }
+.ask input::placeholder { color: #7a6f62; }
+.btn { all: unset; height: 40px; padding: 0 16px; border-radius: 8px; font-weight: 700; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; }
+.btn-primary { background: #ff5a1f; color: #16130f; }
+.btn-outline { border: 1.5px solid #3a332a; color: #c9bdab; }
+.btn[disabled] { opacity: 0.45; cursor: default; }
+.ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { all: unset; padding: 4px 10px; border-radius: 999px; border: 1px solid #3a332a; color: #c9bdab; font-size: 12px; cursor: pointer; }
+.chip:hover { border-color: #ff5a1f; color: #f3ecdf; }
+.nest-app .ideas { flex-wrap: nowrap; overflow: hidden; }
+.nest-app .chip { white-space: nowrap; }
+.error, .blocked { margin: 0; padding: 8px 11px; border-radius: 8px; font-size: 12.5px; }
+.error { background: #4a1712; color: #ffd9d2; }
+.blocked { background: #3b2a0c; color: #ffe2a8; }
+.pitch { margin: 6px 0 0; color: #a89c8b; font-size: 14px; line-height: 1.55; max-width: 60ch; }
+.inline-flock { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start; }
+.inline-pane { color: #1c1813; min-width: 150px; }
+.inline-pane .pane { min-height: 0; }
+.inline-pane .pane-head { display: flex !important; }

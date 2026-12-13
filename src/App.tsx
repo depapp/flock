@@ -67,7 +67,6 @@ export function App() {
         // Keep what the user dragged; the remount lets re-declared $variables take new defaults.
         const redeclared = new Set([...final.matchAll(/^\s*(\$\w+)\s*=/gm)].map((m) => m[1]));
         setInitialState(Object.fromEntries(Object.entries(uiState.current).filter(([k]) => !redeclared.has(k))));
-        setDismissed(new Map());
         setGeneration((g) => g + 1);
       }
       setIntent("");

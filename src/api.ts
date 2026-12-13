@@ -1,6 +1,7 @@
 import type { GenerateRequest } from "./openui/prompt";
 
-const API_URL: string = import.meta.env.VITE_API_URL ?? "/api/generate";
+// The desktop app loads the build from disk, where a relative URL would point at a file.
+const API_URL: string = import.meta.env.VITE_API_URL ?? (location.protocol === "file:" ? "http://localhost:8787/api/generate" : "/api/generate");
 
 /** Strips any code fence the model wrapped around the program. */
 export function clean(text: string): string {

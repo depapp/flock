@@ -32,6 +32,10 @@ export function flow(blocks: { key: string; w: number; h: number }[], area: { x:
     } else rows.push({ items: [b], w: b.w, h: b.h });
   }
   const out = new Map<string, Point>();
+  // Too many rows for the screen: let them overlap like a fanned deck instead of falling off the bottom.
+  const total = rows.reduce((sum, r) => sum + r.h + GAP, -GAP);
+  const last = rows[rows.length - 1]?.h ?? 0;
+  const squeeze = total > area.h && total > last ? Math.max(0.15, (area.h - last) / (total - last)) : 1;
   let y = area.y;
   for (const row of rows) {
     let x = area.x + Math.max(0, (area.w - row.w) / 2);
@@ -39,7 +43,7 @@ export function flow(blocks: { key: string; w: number; h: number }[], area: { x:
       out.set(b.key, { x: Math.round(x), y: Math.round(y) });
       x += b.w + GAP;
     }
-    y += row.h + GAP;
+    y += (row.h + GAP) * squeeze;
   }
   return out;
 }
@@ -103,7 +107,8 @@ class Layout {
   private reflow() {
     const area = workArea();
     const top = window.screenY + window.outerHeight + GAP + 8;
-    const free = { x: area.x + MARGIN, y: Math.max(area.y + MARGIN, top), w: area.w - MARGIN * 2, h: area.h };
+    const y = Math.max(area.y + MARGIN, top);
+    const free = { x: area.x + MARGIN, y, w: area.w - MARGIN * 2, h: area.y + area.h - MARGIN - y };
     const flowing = [...this.blocks.values()].filter((b) => !b.pinned).sort((a, b) => a.order - b.order);
     const placed = flow(flowing, free);
     for (const b of flowing) {

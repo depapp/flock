@@ -172,8 +172,7 @@ const Stretch = defineComponent({
     const frac = max > min ? (value - min) / (max - min) : 0;
     const width = Math.round(STRETCH_MIN + frac * (STRETCH_MAX - STRETCH_MIN));
     const origin = useBlock(key, STRETCH_MAX, STRETCH_H);
-    const moved = useRef<{ x: number; y: number } | null>(null);
-    const geo = origin && { ...(moved.current ?? origin), w: width, h: STRETCH_H };
+    const geo = origin && { ...origin, w: width, h: STRETCH_H };
     return (
       <Pane
         paneKey={key}
@@ -186,7 +185,7 @@ const Stretch = defineComponent({
           if (next !== field.value) field.setValue(next);
         }}
         onSettle={(h) => {
-          moved.current = { x: h.geo.x, y: h.geo.y };
+          layout.pin(key, { x: h.geo.x, y: h.geo.y });
           h.set({ w: width, h: STRETCH_H });
         }}
       >
@@ -221,7 +220,8 @@ const Bars = defineComponent({
       .filter((b) => b.label);
     const width = Math.max(1, bars.length) * (BAR_W + BAR_GAP) - BAR_GAP;
     const origin = useBlock(key, width, BAR_MAX + BAR_GAP + SHELF_H);
-    const top = Math.max(1, ...bars.map((b) => (Number.isFinite(b.value) ? Math.abs(b.value) : 0)));
+    // Heights rank by value: zero and below get the shortest bar.
+    const top = Math.max(1, ...bars.map((b) => (Number.isFinite(b.value) ? b.value : 0)));
     return (
       <>
         <Pane
@@ -232,7 +232,7 @@ const Bars = defineComponent({
           onSettle={(h) => layout.pin(key, { x: h.geo.x, y: h.geo.y - BAR_MAX - BAR_GAP })}
         />
         {bars.map((b, i) => {
-          const h = Math.round(BAR_MIN + (BAR_MAX - BAR_MIN) * clamp(Math.abs(b.value || 0) / top, 0, 1));
+          const h = Math.round(BAR_MIN + (BAR_MAX - BAR_MIN) * clamp((b.value || 0) / top, 0, 1));
           const geo = origin && { x: origin.x + i * (BAR_W + BAR_GAP), y: origin.y + BAR_MAX - h, w: BAR_W, h };
           return (
             <Pane key={b.label} paneKey={`${key}:${b.label}`} title={b.label} kind="bar" tone={i % 2 ? "plain" : "accent"} geo={geo} onSettle={(hd) => geo && hd.set(geo)}>

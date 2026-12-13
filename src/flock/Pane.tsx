@@ -68,7 +68,7 @@ export function Pane({ paneKey, title, kind, geo, autoHeight, onHandle, onClose,
   useLayoutEffect(() => {
     if (!handle || !fit.current) return;
     const inner = handle.body.querySelector<HTMLElement>(".pane-fit");
-    const bar = handle.body.querySelector<HTMLElement>(".pane-bar");
+    const bar = handle.body.querySelector<HTMLElement>(".pane-head");
     if (!inner) return;
     const Observer = (handle.win as Window & typeof globalThis).ResizeObserver;
     const ro = new Observer(() => fit.current?.(Math.ceil(inner.getBoundingClientRect().height + (bar?.offsetHeight ?? 0) + 23)));
@@ -78,7 +78,7 @@ export function Pane({ paneKey, title, kind, geo, autoHeight, onHandle, onClose,
 
   const content = (
     <div className={`pane pane-${kind} tone-${tone ?? "plain"}`}>
-      <header className="pane-bar">
+      <header className="pane-head">
         <span className="pane-title">{title}</span>
         {onClose && (
           <button type="button" className="pane-close" aria-label={`Close ${title}`} onClick={() => (handle ? handle.win.close() : onClose())}>

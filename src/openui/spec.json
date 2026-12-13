@@ -1,0 +1,375 @@
+{
+  "root": "Flock",
+  "components": {
+    "Flock": {
+      "signature": "Flock(title: string, windows: (Card | Slide | Stretch | Bars | Pick)[])",
+      "description": "The whole answer: a flock of desktop windows. `title` names it in 2 to 5 words. Every item becomes one or more real OS windows."
+    },
+    "Card": {
+      "signature": "Card(title: string, items: (Text | Stat | Line)[])",
+      "description": "A window of facts: Text, Stat and Line items. The user can close it, or drop it on another Card to merge the two. Give every Card a unique title."
+    },
+    "Text": {
+      "signature": "Text(text: string)",
+      "description": "One or two plain sentences inside a Card."
+    },
+    "Stat": {
+      "signature": "Stat(label: string, value: $binding<number | string>, unit?: string)",
+      "description": "One big number inside a Card. `value` may be an expression over $variables, so it updates live."
+    },
+    "Line": {
+      "signature": "Line(label: string, value: $binding<number | string>)",
+      "description": "A label and value row inside a Card. `value` may be an expression."
+    },
+    "Slide": {
+      "signature": "Slide(label: string, value: $binding<number>, min: number, max: number, step?: number, unit?: string)",
+      "description": "A number the user sets by dragging a small window along a rail window. Bind `value` to a $variable whose default is the suggested number. Use for the 1 to 4 inputs that matter most."
+    },
+    "Stretch": {
+      "signature": "Stretch(label: string, value: $binding<number>, min: number, max: number, unit?: string)",
+      "description": "A number the user sets by resizing a window: wider is more. Bind `value` to a $variable. Use at most one per answer, for a quantity that feels like a size (people, hours, portions, area)."
+    },
+    "Bars": {
+      "signature": "Bars(title: string, bars: Bar[], unit?: string)",
+      "description": "A bar chart made of windows: each Bar is its own window whose height is its value, standing on a shelf window. 2 to 6 bars."
+    },
+    "Bar": {
+      "signature": "Bar(label: string, value: number)",
+      "description": "One bar of a Bars chart. `value` is usually an expression over $variables."
+    },
+    "Pick": {
+      "signature": "Pick(label: string, value: $binding<number | string>, options: Option[])",
+      "description": "A choice between 2 to 4 options, each its own window. The window the user clicks or brings to the front is the choice. Bind `value` to a $variable holding the chosen Option value."
+    },
+    "Option": {
+      "signature": "Option(value: $binding<number | string>, label: string, detail?: string)",
+      "description": "One choice of a Pick. `value` is a short id; `detail` is one line that helps choose."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Flock": {
+        "$ref": "#/$defs/Flock"
+      },
+      "Card": {
+        "$ref": "#/$defs/Card"
+      },
+      "Text": {
+        "$ref": "#/$defs/Text"
+      },
+      "Stat": {
+        "$ref": "#/$defs/Stat"
+      },
+      "Line": {
+        "$ref": "#/$defs/Line"
+      },
+      "Slide": {
+        "$ref": "#/$defs/Slide"
+      },
+      "Stretch": {
+        "$ref": "#/$defs/Stretch"
+      },
+      "Bars": {
+        "$ref": "#/$defs/Bars"
+      },
+      "Bar": {
+        "$ref": "#/$defs/Bar"
+      },
+      "Pick": {
+        "$ref": "#/$defs/Pick"
+      },
+      "Option": {
+        "$ref": "#/$defs/Option"
+      }
+    },
+    "required": [
+      "Flock",
+      "Card",
+      "Text",
+      "Stat",
+      "Line",
+      "Slide",
+      "Stretch",
+      "Bars",
+      "Bar",
+      "Pick",
+      "Option"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Flock": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "windows": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Card"
+                },
+                {
+                  "$ref": "#/$defs/Slide"
+                },
+                {
+                  "$ref": "#/$defs/Stretch"
+                },
+                {
+                  "$ref": "#/$defs/Bars"
+                },
+                {
+                  "$ref": "#/$defs/Pick"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "windows"
+        ],
+        "additionalProperties": false,
+        "description": "The whole answer: a flock of desktop windows. `title` names it in 2 to 5 words. Every item becomes one or more real OS windows."
+      },
+      "Card": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Text"
+                },
+                {
+                  "$ref": "#/$defs/Stat"
+                },
+                {
+                  "$ref": "#/$defs/Line"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "A window of facts: Text, Stat and Line items. The user can close it, or drop it on another Card to merge the two. Give every Card a unique title."
+      },
+      "Text": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "One or two plain sentences inside a Card."
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One big number inside a Card. `value` may be an expression over $variables, so it updates live."
+      },
+      "Line": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A label and value row inside a Card. `value` may be an expression."
+      },
+      "Slide": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false,
+        "description": "A number the user sets by dragging a small window along a rail window. Bind `value` to a $variable whose default is the suggested number. Use for the 1 to 4 inputs that matter most."
+      },
+      "Stretch": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "min",
+          "max"
+        ],
+        "additionalProperties": false,
+        "description": "A number the user sets by resizing a window: wider is more. Bind `value` to a $variable. Use at most one per answer, for a quantity that feels like a size (people, hours, portions, area)."
+      },
+      "Bars": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "bars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Bar"
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "bars"
+        ],
+        "additionalProperties": false,
+        "description": "A bar chart made of windows: each Bar is its own window whose height is its value, standing on a shelf window. 2 to 6 bars."
+      },
+      "Bar": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One bar of a Bars chart. `value` is usually an expression over $variables."
+      },
+      "Pick": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Option"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "value",
+          "options"
+        ],
+        "additionalProperties": false,
+        "description": "A choice between 2 to 4 options, each its own window. The window the user clicks or brings to the front is the choice. Bind `value` to a $variable holding the chosen Option value."
+      },
+      "Option": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "One choice of a Pick. `value` is a short id; `detail` is one line that helps choose."
+      }
+    }
+  }
+}

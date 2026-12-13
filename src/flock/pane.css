@@ -6,7 +6,7 @@ body { font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Robot
 .pane-head { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 9px; background: #1c1813; color: #fbf7ef; font-size: 11px; font-weight: 600; letter-spacing: 0.02em; -webkit-app-region: drag; flex: none; }
 html[data-host="browser"] .pane-head { display: none; }
 .pane-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pane-close { -webkit-app-region: no-drag; all: unset; width: 18px; height: 18px; line-height: 17px; text-align: center; border-radius: 4px; cursor: pointer; font-size: 14px; opacity: 0.7; }
+.pane-close { all: unset; -webkit-app-region: no-drag; width: 18px; height: 18px; line-height: 17px; text-align: center; border-radius: 4px; cursor: pointer; font-size: 14px; opacity: 0.7; }
 .pane-close:hover { background: #ff5a1f; opacity: 1; }
 .pane-body { flex: 1; padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
 .pane-fit { display: flex; flex-direction: column; gap: 8px; }

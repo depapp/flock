@@ -12,7 +12,7 @@ const Text = defineComponent({
   name: "Text",
   description: "One or two plain sentences inside a Card.",
   props: z.object({ text: z.string() }),
-  component: ({ props }) => <p className="text">{props.text}</p>,
+  component: ({ props }) => (typeof props.text === "string" && props.text.trim() ? <p className="text">{props.text}</p> : null),
 });
 
 const Stat = defineComponent({
@@ -108,14 +108,16 @@ const Slide = defineComponent({
   component: ({ props }) => {
     const key = `slide:${props.label}`;
     const field = useStateField(key, props.value);
-    const origin = useBlock(key, RAIL_W, THUMB_DROP + THUMB_H);
+    // Under a browser pop-up's own bars the thumb would hide the rail, so it hangs below instead.
+    const drop = wm.chromeH ? RAIL_H + wm.chromeH : THUMB_DROP;
+    const origin = useBlock(key, RAIL_W, drop + THUMB_H);
     const thumb = useRef<PaneHandle | null>(null);
     const [thumbW, setThumbW] = useState(THUMB_W);
     const { min, max } = props;
     const value = clamp(typeof field.value === "number" ? field.value : min, min, max);
     const frac = max > min ? (value - min) / (max - min) : 0;
     const travel = RAIL_W - PAD * 2 - thumbW;
-    const thumbGeo = origin && { x: Math.round(origin.x + PAD + frac * travel), y: origin.y + THUMB_DROP, w: thumbW, h: THUMB_H };
+    const thumbGeo = origin && { x: Math.round(origin.x + PAD + frac * travel), y: origin.y + drop, w: thumbW, h: THUMB_H };
     return (
       <>
         <Pane
@@ -227,7 +229,8 @@ const Bars = defineComponent({
       .map((b) => ({ label: String(b?.props?.label ?? ""), value: Number(b?.props?.value) }))
       .filter((b) => b.label);
     const width = Math.max(1, bars.length) * (BAR_W + BAR_GAP) - BAR_GAP;
-    const origin = useBlock(key, width, BAR_MAX + BAR_GAP + SHELF_H);
+    const shelfY = BAR_MAX + BAR_GAP + wm.chromeH;
+    const origin = useBlock(key, width, shelfY + SHELF_H);
     // Heights rank by value: zero and below get the shortest bar.
     const top = Math.max(1, ...bars.map((b) => (Number.isFinite(b.value) ? b.value : 0)));
     return (
@@ -236,8 +239,8 @@ const Bars = defineComponent({
           paneKey={`${key}:shelf`}
           title={props.title}
           kind="shelf"
-          geo={origin && { x: origin.x, y: origin.y + BAR_MAX + BAR_GAP, w: width, h: SHELF_H }}
-          onSettle={(h) => layout.pin(key, { x: h.geo.x, y: h.geo.y - BAR_MAX - BAR_GAP })}
+          geo={origin && { x: origin.x, y: origin.y + shelfY, w: width, h: SHELF_H }}
+          onSettle={(h) => layout.pin(key, { x: h.geo.x, y: h.geo.y - shelfY })}
         />
         {bars.map((b, i) => {
           const h = Math.round(BAR_MIN + (BAR_MAX - BAR_MIN) * clamp((b.value || 0) / top, 0, 1));

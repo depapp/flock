@@ -46,6 +46,7 @@ export function App() {
     const wanted = text.trim();
     if (!wanted) return;
     abort.current?.abort();
+    wm.retry();
     const controller = new AbortController();
     abort.current = controller;
     const base = change && live.current.program ? live.current.program : undefined;

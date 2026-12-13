@@ -22,9 +22,10 @@ export function formatNumber(value: unknown): string {
 }
 
 export function withUnit(value: unknown, unit?: string): string {
-  const text = formatNumber(value);
-  if (!unit) return text;
-  return PREFIX.test(unit) ? `${unit}${unit.length > 1 ? " " : ""}${text}` : `${text} ${unit}`;
+  if (!unit) return formatNumber(value);
+  if (!PREFIX.test(unit)) return `${formatNumber(value)} ${unit}`;
+  const negative = typeof value === "number" && value < 0;
+  return `${negative ? "-" : ""}${unit}${unit.length > 1 ? " " : ""}${formatNumber(negative ? -(value as number) : value)}`;
 }
 
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));

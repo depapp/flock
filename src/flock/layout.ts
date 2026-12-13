@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { workArea } from "./windows";
+import { isElectron, wm, workArea } from "./windows";
 
 export interface Point {
   x: number;
@@ -21,7 +21,7 @@ const GAP = 14;
 const MARGIN = 24;
 
 /** Packs blocks of windows into centred rows below the nest window. */
-export function flow(blocks: { key: string; w: number; h: number }[], area: { x: number; y: number; w: number; h: number }): Map<string, Point> {
+export function flow(blocks: { key: string; w: number; h: number }[], area: { x: number; y: number; w: number; h: number }, chrome = 0): Map<string, Point> {
   const rows: { items: typeof blocks; w: number; h: number }[] = [];
   for (const b of blocks) {
     const row = rows[rows.length - 1];
@@ -33,8 +33,8 @@ export function flow(blocks: { key: string; w: number; h: number }[], area: { x:
   }
   const out = new Map<string, Point>();
   // Too many rows for the screen: let them overlap like a fanned deck instead of falling off the bottom.
-  const total = rows.reduce((sum, r) => sum + r.h + GAP, -GAP);
-  const last = rows[rows.length - 1]?.h ?? 0;
+  const total = rows.reduce((sum, r) => sum + r.h + chrome + GAP, -GAP);
+  const last = (rows[rows.length - 1]?.h ?? 0) + chrome;
   const squeeze = total > area.h && total > last ? Math.max(0.15, (area.h - last) / (total - last)) : 1;
   let y = area.y;
   for (const row of rows) {
@@ -43,7 +43,7 @@ export function flow(blocks: { key: string; w: number; h: number }[], area: { x:
       out.set(b.key, { x: Math.round(x), y: Math.round(y) });
       x += b.w + GAP;
     }
-    y += (row.h + GAP) * squeeze;
+    y += (row.h + chrome + GAP) * squeeze;
   }
   return out;
 }
@@ -106,11 +106,13 @@ class Layout {
 
   private reflow() {
     const area = workArea();
-    const top = window.screenY + window.outerHeight + GAP + 8;
+    // The app's nest is a small strip; a browser page can fill the screen, so the flock lands over it.
+    const nest = document.querySelector(".nest")?.getBoundingClientRect().bottom ?? 0;
+    const top = isElectron ? window.screenY + window.outerHeight + GAP + 8 : window.screenY + window.outerHeight - window.innerHeight + nest + GAP;
     const y = Math.max(area.y + MARGIN, top);
     const free = { x: area.x + MARGIN, y, w: area.w - MARGIN * 2, h: area.y + area.h - MARGIN - y };
     const flowing = [...this.blocks.values()].filter((b) => !b.pinned).sort((a, b) => a.order - b.order);
-    const placed = flow(flowing, free);
+    const placed = flow(flowing, free, wm.chromeH);
     for (const b of flowing) {
       const p = placed.get(b.key)!;
       if (b.origin && b.origin.x === p.x && b.origin.y === p.y) continue;

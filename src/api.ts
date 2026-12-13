@@ -3,12 +3,14 @@ import type { GenerateRequest } from "./openui/prompt";
 // The desktop app loads the build from disk, where a relative URL would point at a file.
 const API_URL: string = import.meta.env.VITE_API_URL ?? (typeof location !== "undefined" && location.protocol === "file:" ? "http://localhost:8787/api/generate" : "/api/generate");
 
-/** Strips any code fence the model wrapped around the program. */
+/** Strips any code fence the model wrapped around the program, and rewrites rounding functions the runtime lacks. */
 export function clean(text: string): string {
   return text
     .split("\n")
     .filter((line) => !/^\s*```/.test(line))
     .join("\n")
+    .replace(/@Ceil\(/g, "@Round(0.49 + ")
+    .replace(/@Floor\(/g, "@Round(-0.49 + ")
     .trim();
 }
 

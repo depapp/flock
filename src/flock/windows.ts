@@ -179,6 +179,8 @@ class WindowManager {
   /** True once the browser has refused to open a window. */
   blocked = false;
   css = "";
+  /** Height of the title and address bars a browser adds to every pop-up. */
+  chromeH = isElectron ? 0 : 62;
 
   subscribe = (l: () => void) => {
     this.listeners.add(l);
@@ -205,6 +207,7 @@ class WindowManager {
       handle.refs++;
       return handle;
     }
+    if (this.blocked) return null;
     const from = o.from ?? { x: window.screenX + window.outerWidth / 2 - o.w / 2, y: window.screenY + window.outerHeight + 12 };
     const features = `popup,width=${Math.round(o.w)},height=${Math.round(o.h)},left=${Math.round(from.x)},top=${Math.round(from.y)}`;
     const frame = `flock-${o.kind}-${Math.random().toString(36).slice(2)}`;
@@ -215,15 +218,11 @@ class WindowManager {
       win = null;
     }
     if (!win) {
-      if (!this.blocked) {
-        this.blocked = true;
-        this.notify();
-      }
-      return null;
-    }
-    if (this.blocked) {
-      this.blocked = false;
+      // A click lets one window through; an answer split between it and the page is worse than none.
+      this.blocked = true;
+      this.closeAll();
       this.notify();
+      return null;
     }
     const doc = win.document;
     doc.title = o.title;
@@ -233,6 +232,7 @@ class WindowManager {
     doc.documentElement.dataset.host = isElectron ? "electron" : "browser";
     doc.body.innerHTML = '<div id="pane"></div>';
     const chrome = isElectron ? { w: 0, h: 0 } : { w: Math.max(0, win.outerWidth - win.innerWidth), h: Math.max(0, win.outerHeight - win.innerHeight) };
+    if (chrome.h) this.chromeH = chrome.h;
     handle = new PaneHandle(key, win, o.kind, chrome, frame);
     if (native) handle.set({ w: o.w, h: o.h }, true);
     handle.refs = 1;
@@ -253,6 +253,13 @@ class WindowManager {
       handle.close();
       this.handles.delete(key);
     }, RELEASE_MS);
+  }
+
+  /** Lets the next answer try to open windows again. */
+  retry() {
+    if (!this.blocked) return;
+    this.blocked = false;
+    this.notify();
   }
 
   closeAll() {

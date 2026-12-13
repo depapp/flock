@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod/v4";
 import { layout, useBlock } from "../flock/layout";
 import { Pane } from "../flock/Pane";
-import { overlap, wm, type PaneHandle } from "../flock/windows";
+import { overlap, wm, type Geo, type PaneHandle } from "../flock/windows";
 import { clamp, formatNumber, snap, useFlock, withUnit } from "./store";
 
 const scalar = z.union([z.number(), z.string()]);
@@ -51,6 +51,7 @@ const Card = defineComponent({
     const host = useFlock();
     const [height, setHeight] = useState(132);
     const origin = useBlock(key, CARD_W, height);
+    const dragFrom = useRef<Geo | null>(null);
     if (host.dismissed.has(key)) return null;
     return (
       <Pane
@@ -60,7 +61,12 @@ const Card = defineComponent({
         geo={origin && { ...origin, w: CARD_W, h: height }}
         autoHeight={(h) => setHeight(clamp(h, 90, 520))}
         onClose={() => host.dismiss(key, props.title)}
+        onMove={() => {
+          if (!dragFrom.current && origin) dragFrom.current = { ...origin, w: CARD_W, h: height };
+        }}
         onSettle={(h) => {
+          const from = dragFrom.current;
+          dragFrom.current = null;
           layout.pin(key, { x: h.geo.x, y: h.geo.y });
           if (performance.now() < host.settledAt) return;
           const other = wm
@@ -68,7 +74,9 @@ const Card = defineComponent({
             .filter((o) => o.kind === "card" && o !== h)
             .map((o) => ({ o, area: overlap(h.geo, o.geo) }))
             .sort((a, b) => b.area - a.area)[0];
-          if (other && other.area > 0.3 * Math.min(h.geo.w * h.geo.h, other.o.geo.w * other.o.geo.h)) {
+          const need = other ? 0.3 * Math.min(h.geo.w * h.geo.h, other.o.geo.w * other.o.geo.h) : 0;
+          // Cards a crowded layout already stacked do not merge; the drag has to bring them together.
+          if (other && other.area > need && !(from && overlap(from, other.o.geo) > need)) {
             host.combine(props.title, other.o.key.slice("card:".length));
           }
         }}
@@ -185,7 +193,8 @@ const Stretch = defineComponent({
           if (next !== field.value) field.setValue(next);
         }}
         onSettle={(h) => {
-          layout.pin(key, { x: h.geo.x, y: h.geo.y });
+          // A resize alone keeps the slot; only a real move pins the window.
+          if (origin && (Math.abs(h.geo.x - origin.x) > 2 || Math.abs(h.geo.y - origin.y) > 2)) layout.pin(key, { x: h.geo.x, y: h.geo.y });
           h.set({ w: width, h: STRETCH_H });
         }}
       >

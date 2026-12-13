@@ -3,14 +3,41 @@ import type { GenerateRequest } from "./openui/prompt";
 // The desktop app loads the build from disk, where a relative URL would point at a file.
 const API_URL: string = import.meta.env.VITE_API_URL ?? (typeof location !== "undefined" && location.protocol === "file:" ? "http://localhost:8787/api/generate" : "/api/generate");
 
+/** Rewrites complete @Ceil(x) and @Floor(x) calls, which the runtime lacks, in terms of @Round. */
+function rounding(text: string): string {
+  const call = /@(Ceil|Floor)\(/g;
+  let out = "";
+  let at = 0;
+  for (let m = call.exec(text); m; m = call.exec(text)) {
+    const start = m.index + m[0].length;
+    let depth = 1;
+    let quoted = false;
+    let end = start;
+    for (; end < text.length && depth > 0; end++) {
+      const c = text[end];
+      if (quoted) {
+        if (c === "\\") end++;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === "(") depth++;
+      else if (c === ")") depth--;
+      else if (c === "\n") break;
+    }
+    // Still streaming, or malformed: leave it alone.
+    if (depth > 0) continue;
+    const inner = rounding(text.slice(start, end - 1));
+    out += text.slice(at, m.index) + (m[1] === "Floor" ? `@Round((${inner}) - 0.5)` : `(0 - @Round(0 - (${inner}) - 0.5))`);
+    at = call.lastIndex = end;
+  }
+  return out + text.slice(at);
+}
+
 /** Strips any code fence the model wrapped around the program, and rewrites rounding functions the runtime lacks. */
 export function clean(text: string): string {
-  return text
+  return rounding(text)
     .split("\n")
     .filter((line) => !/^\s*```/.test(line))
     .join("\n")
-    .replace(/@Ceil\(/g, "@Round(0.49 + ")
-    .replace(/@Floor\(/g, "@Round(-0.49 + ")
     .trim();
 }
 

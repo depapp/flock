@@ -1,5 +1,7 @@
 # Flock
 
+https://github.com/user-attachments/assets/c76fe53f-ab14-4f06-8810-f0ced63842fd
+
 **The answer is a flock of real desktop windows.**
 
 Ask a question and the model's [OpenUI Lang](https://www.openui.com/) does not render into a page. Every component becomes its own OS window, and the windows are the controls:

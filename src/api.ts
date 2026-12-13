@@ -11,14 +11,14 @@ function rounding(text: string): string {
   for (let m = call.exec(text); m; m = call.exec(text)) {
     const start = m.index + m[0].length;
     let depth = 1;
-    let quoted = false;
+    let quoted = "";
     let end = start;
     for (; end < text.length && depth > 0; end++) {
       const c = text[end];
       if (quoted) {
         if (c === "\\") end++;
-        else if (c === '"') quoted = false;
-      } else if (c === '"') quoted = true;
+        else if (c === quoted) quoted = "";
+      } else if (c === '"' || c === "'") quoted = c;
       else if (c === "(") depth++;
       else if (c === ")") depth--;
       else if (c === "\n") break;

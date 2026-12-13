@@ -50,6 +50,7 @@ describe("prompt", () => {
     expect(clean("a = @Ceil($x ? 2.005 : 1)")).toBe("a = (0 - @Round(0 - ($x ? 2.005 : 1) - 0.5))");
     expect(clean("a = @Floor(@Ceil($x) / 2)")).toBe("a = @Round(((0 - @Round(0 - ($x) - 0.5)) / 2) - 0.5)");
     expect(clean("a = @Ceil($x / (2")).toBe("a = @Ceil($x / (2");
+    expect(clean("a = @Floor($s == '2) Large' ? 2.5 : 1)")).toBe("a = @Round(($s == '2) Large' ? 2.5 : 1) - 0.5)");
   });
   it("strips code fences", () => expect(clean("```\nroot = Flock()\n```")).toBe("root = Flock()"));
 });

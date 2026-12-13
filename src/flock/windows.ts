@@ -38,6 +38,7 @@ export class PaneHandle {
   private quietUntil = 0;
   private lastUserChange = 0;
   private settled = true;
+  private returns = 0;
   private animation = 0;
   refs = 0;
   releaseTimer = 0;
@@ -92,6 +93,7 @@ export class PaneHandle {
         this.userMoved = true;
         this.settled = false;
         this.lastUserChange = now;
+        this.returns = 0;
         this.emit("move");
       }
     } else if (!this.settled && now - this.lastUserChange > SETTLE_MS) {
@@ -100,7 +102,8 @@ export class PaneHandle {
     } else if (this.settled && this.rest && now >= this.quietUntil && now - this.lastUserChange > 500) {
       // A drag that paused before release can end after the settle; put the window back where it belongs.
       const r = this.rest;
-      if (Math.abs(r.x - g.x) > 2 || Math.abs(r.y - g.y) > 2 || Math.abs(r.w - g.w) > 2 || Math.abs(r.h - g.h) > 2) this.set(r);
+      // A browser may refuse the exact spot, so give up after a few tries.
+      if ((Math.abs(r.x - g.x) > 2 || Math.abs(r.y - g.y) > 2) && this.returns++ < 3) this.set({ x: r.x, y: r.y });
     }
   }
 

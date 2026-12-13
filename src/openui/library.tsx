@@ -113,6 +113,7 @@ const Slide = defineComponent({
     const origin = useBlock(key, RAIL_W, drop + THUMB_H);
     const thumb = useRef<PaneHandle | null>(null);
     const [thumbW, setThumbW] = useState(THUMB_W);
+    const grab = useRef<{ x: number; value: number } | null>(null);
     const { min, max } = props;
     const value = clamp(typeof field.value === "number" ? field.value : min, min, max);
     const frac = max > min ? (value - min) / (max - min) : 0;
@@ -156,8 +157,24 @@ const Slide = defineComponent({
           }}
           onSettle={(h) => thumbGeo && h.set(thumbGeo)}
         >
-          <span className="thumb-grip">⇆</span>
-          <span className="thumb-value">{formatNumber(value)}</span>
+          {/* The app drags the window itself; a browser pop-up needs its face to be the handle. */}
+          <div
+            className="thumb-face"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              grab.current = { x: e.screenX, value };
+            }}
+            onPointerMove={(e) => {
+              if (!grab.current || travel <= 0) return;
+              const next = snap(grab.current.value + ((e.screenX - grab.current.x) / travel) * (max - min), min, max, props.step);
+              if (next !== field.value) field.setValue(next);
+            }}
+            onPointerUp={() => (grab.current = null)}
+            onPointerCancel={() => (grab.current = null)}
+          >
+            <span className="thumb-grip">⇆</span>
+            <span className="thumb-value">{formatNumber(value)}</span>
+          </div>
         </Pane>
       </>
     );

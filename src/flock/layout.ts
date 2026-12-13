@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { isElectron, wm, workArea } from "./windows";
+import { FRAME_SLACK, isElectron, wm, workArea } from "./windows";
 
 export interface Point {
   x: number;
@@ -108,7 +108,7 @@ class Layout {
     const area = workArea();
     // The app's nest is a small strip; a browser page can fill the screen, so the flock lands over it.
     const nest = document.querySelector(".nest")?.getBoundingClientRect().bottom ?? 0;
-    const top = isElectron ? window.screenY + window.outerHeight + GAP + 8 : window.screenY + window.outerHeight - window.innerHeight + nest + GAP;
+    const top = isElectron ? window.screenY + window.outerHeight + GAP + 8 : window.screenY + window.outerHeight - window.innerHeight + FRAME_SLACK + nest + GAP;
     const y = Math.max(area.y + MARGIN, top);
     const free = { x: area.x + MARGIN, y, w: area.w - MARGIN * 2, h: area.y + area.h - MARGIN - y };
     const flowing = [...this.blocks.values()].filter((b) => !b.pinned).sort((a, b) => a.order - b.order);

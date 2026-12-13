@@ -23,6 +23,8 @@ type Listener = (event: "move" | "settle" | "closed" | "focus") => void;
 const QUIET_MS = 260;
 const SETTLE_MS = 220;
 const RELEASE_MS = 500;
+/** Some desktops draw a title bar the browser does not report in its outer size. */
+export const FRAME_SLACK = 30;
 
 export class PaneHandle {
   readonly body: HTMLElement;
@@ -180,7 +182,7 @@ class WindowManager {
   blocked = false;
   css = "";
   /** Height of the title and address bars a browser adds to every pop-up. */
-  chromeH = isElectron ? 0 : 62;
+  chromeH = isElectron ? 0 : 62 + FRAME_SLACK;
 
   subscribe = (l: () => void) => {
     this.listeners.add(l);
@@ -232,7 +234,7 @@ class WindowManager {
     doc.documentElement.dataset.host = isElectron ? "electron" : "browser";
     doc.body.innerHTML = '<div id="pane"></div>';
     const chrome = isElectron ? { w: 0, h: 0 } : { w: Math.max(0, win.outerWidth - win.innerWidth), h: Math.max(0, win.outerHeight - win.innerHeight) };
-    if (chrome.h) this.chromeH = chrome.h;
+    if (chrome.h) this.chromeH = chrome.h + FRAME_SLACK;
     handle = new PaneHandle(key, win, o.kind, chrome, frame);
     if (native) handle.set({ w: o.w, h: o.h }, true);
     handle.refs = 1;

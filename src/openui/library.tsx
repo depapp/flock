@@ -69,16 +69,15 @@ const Card = defineComponent({
           dragFrom.current = null;
           layout.pin(key, { x: h.geo.x, y: h.geo.y });
           if (performance.now() < host.settledAt) return;
+          const need = (o: PaneHandle) => 0.3 * Math.min(h.geo.w * h.geo.h, o.geo.w * o.geo.h);
+          // Cards a crowded layout already stacked do not merge; the drag has to bring them together.
           const other = wm
             .all()
             .filter((o) => o.kind === "card" && o !== h)
             .map((o) => ({ o, area: overlap(h.geo, o.geo) }))
+            .filter(({ o, area }) => area > need(o) && !(from && overlap(from, o.geo) > need(o)))
             .sort((a, b) => b.area - a.area)[0];
-          const need = other ? 0.3 * Math.min(h.geo.w * h.geo.h, other.o.geo.w * other.o.geo.h) : 0;
-          // Cards a crowded layout already stacked do not merge; the drag has to bring them together.
-          if (other && other.area > need && !(from && overlap(from, other.o.geo) > need)) {
-            host.combine(props.title, other.o.key.slice("card:".length));
-          }
+          if (other) host.combine(props.title, other.o.key.slice("card:".length));
         }}
       >
         {renderNode(props.items)}
